@@ -1,0 +1,59 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Face Verification - Email Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="bi bi-person-bounding-box me-2"></i> Face Verification Required</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        To send an email, you need to verify your face. This ensures security and prevents spam.
+                    </div>
+                    
+                    <form method="POST">
+                        <input type="hidden" name="recipient" value="{{ recipient }}">
+                        <input type="hidden" name="subject" value="{{ subject }}">
+                        <input type="hidden" name="body" value="{{ body }}">
+                        
+                        <div class="text-center mb-4">
+                            <i class="bi bi-camera-video fs-1 text-primary mb-3"></i>
+                            <h5>Face Verification</h5>
+                            <p class="text-muted">Please position your face clearly in front of the camera</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Email Details:</h6>
+                            <div class="card">
+                                <div class="card-body bg-light">
+                                    <p><strong>To:</strong> {{ recipient }}</p>
+                                    <p><strong>Subject:</strong> {{ subject }}</p>
+                                    <p><strong>Message:</strong> {{ body[:100] }}...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> If face verification fails, your email will still be sent but will be marked as SPAM in the recipient's inbox.
+                        </div>
+                        
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-camera-video me-2"></i>Start Face Verification
+                            </button>
+                            <a href="{{ url_for('compose') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

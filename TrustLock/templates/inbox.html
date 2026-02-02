@@ -1,0 +1,116 @@
+{% extends "layout.html" %}
+
+{% block title %}Inbox - Email Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        {% include 'sidebar.html' %}
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 mb-0">
+                    <i class="bi bi-inbox me-2"></i>Inbox
+                </h2>
+                <a href="{{ url_for('compose') }}" class="btn btn-primary">
+                    <i class="bi bi-pencil-square me-2"></i>Compose
+                </a>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if emails.items %}
+                        <div class="list-group">
+                            {% for email in emails.items %}
+                            <div class="list-group-item list-group-item-action email-item {% if not email.is_read %}email-unread{% endif %}">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <a href="{{ url_for('view_email', email_id=email.id) }}" class="text-decoration-none text-dark">
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3">
+                                                    <span class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                                          style="width: 40px; height: 40px;">
+                                                        {{ email.sender[0]|upper }}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        {{ email.sender }}
+                                                        {% if not email.is_read %}
+                                                        <span class="badge bg-primary ms-2">New</span>
+                                                        {% endif %}
+                                                    </h6>
+                                                    <p class="mb-1"><strong>{{ email.subject }}</strong></p>
+                                                    <small class="text-muted">{{ email.body[:150] }}...</small>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <small class="text-muted">{{ email.timestamp.strftime('%b %d, %Y %H:%M') }}</small>
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('mark_spam', email_id=email.id) }}" 
+                                               class="btn btn-sm btn-outline-danger" 
+                                               onclick="return confirm('Mark this email as spam?')">
+                                                <i class="bi bi-shield-exclamation"></i>
+                                            </a>
+                                            <a href="{{ url_for('delete_email', email_id=email.id) }}" 
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Delete this email?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if emails.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('inbox', page=emails.prev_num) }}">
+                                        Previous
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page_num in emails.iter_pages() %}
+                                <li class="page-item {% if page_num == emails.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('inbox', page=page_num) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                                
+                                {% if emails.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('inbox', page=emails.next_num) }}">
+                                        Next
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                            <h5 class="text-muted">No emails in inbox</h5>
+                            <p class="text-muted">Your inbox is empty</p>
+                            <a href="{{ url_for('compose') }}" class="btn btn-primary mt-3">
+                                <i class="bi bi-pencil-square me-2"></i>Compose New Email
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

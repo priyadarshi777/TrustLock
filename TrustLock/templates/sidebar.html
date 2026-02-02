@@ -1,0 +1,85 @@
+<nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+    <div class="position-sticky pt-3">
+        <div class="d-flex align-items-center mb-4 px-3">
+            <i class="bi bi-envelope fs-4 me-2"></i>
+            <h5 class="mb-0">Email Dashboard</h5>
+        </div>
+        <ul class="nav flex-column">
+            {% if current_user.is_authenticated %}
+                {% if face_verified %}
+                    <!-- Full access for face verified users -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" 
+                           href="{{ url_for('dashboard') }}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'compose' %}active{% endif %}" 
+                           href="{{ url_for('compose') }}">
+                            <i class="bi bi-pencil-square"></i> Compose
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'inbox' %}active{% endif %}" 
+                           href="{{ url_for('inbox') }}">
+                            <i class="bi bi-inbox"></i> Inbox
+                            {% if unread_emails > 0 %}
+                            <span class="badge bg-danger float-end">{{ unread_emails }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'spam' %}active{% endif %}" 
+                           href="{{ url_for('spam') }}">
+                            <i class="bi bi-shield-exclamation"></i> Spam
+                            {% if spam_emails > 0 %}
+                            <span class="badge bg-warning float-end">{{ spam_emails }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% else %}
+                    <!-- Limited access for non-face verified users -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" 
+                           href="{{ url_for('dashboard') }}">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'compose' %}active{% endif %}" 
+                           href="{{ url_for('compose') }}">
+                            <i class="bi bi-pencil-square"></i> Compose
+                        </a>
+                    </li>
+                    <div class="px-3 mt-3">
+                        <div class="alert alert-warning small p-2 mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            Limited access - Face verification required
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <li class="nav-item mt-4">
+                    <a class="nav-link text-danger" href="{{ url_for('logout') }}">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+        <div class="px-3 mt-4">
+            <small class="text-white-50">
+                {% if current_user.is_authenticated %}
+                    {% if face_verified %}
+                        <i class="bi bi-shield-check text-success me-1"></i>
+                    {% else %}
+                        <i class="bi bi-shield-exclamation text-warning me-1"></i>
+                    {% endif %}
+                    {{ current_user.email }}
+                {% else %}
+                    Not logged in
+                {% endif %}
+            </small>
+        </div>
+    </div>
+</nav>

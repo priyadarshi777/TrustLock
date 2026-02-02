@@ -1,0 +1,156 @@
+
+{% extends "layout.html" %}
+
+{% block title %}Spam - Email Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        {% include 'sidebar.html' %}
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h3 mb-0">
+                    <i class="bi bi-shield-exclamation me-2"></i>Spam Folder
+                </h2>
+                <div>
+                    <a href="{{ url_for('verify_spam') }}" class="btn btn-primary me-2" 
+                       onclick="return confirm('Verify all spam emails using AI model? This may take a moment.')">
+                        <i class="bi bi-shield-check me-2"></i>Verify Spam
+                    </a>
+                    <span class="badge bg-warning">Spam Protection Active</span>
+                </div>
+            </div>
+            
+            {% if emails.items %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Be cautious with emails in the spam folder. Do not click on suspicious links or provide personal information.
+                    <strong>Click "Verify Spam" button to re-check emails using AI model.</strong>
+                </div>
+            {% endif %}
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if emails.items %}
+                        <div class="list-group">
+                            {% for email in emails.items %}
+                            <div class="list-group-item list-group-item-action email-item email-spam">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <a href="{{ url_for('view_email', email_id=email.id) }}" class="text-decoration-none text-dark">
+                                            <div class="d-flex align-items-center">
+                                                <div class="me-3">
+                                                    <span class="avatar bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                                          style="width: 40px; height: 40px;">
+                                                        {% if email.face_verified %}
+                                                            <i class="bi bi-person-check"></i>
+                                                        {% else %}
+                                                            <i class="bi bi-person-x"></i>
+                                                        {% endif %}
+                                                    </span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-1 text-danger">
+                                                        {% if not email.face_verified %}
+                                                            <i class="bi bi-person-x me-1"></i>
+                                                        {% endif %}
+                                                        {{ email.sender }}
+                                                        {% if email.spam_checked %}
+                                                            <span class="badge bg-info ms-2">AI Checked</span>
+                                                        {% endif %}
+                                                    </h6>
+                                                    <p class="mb-1"><strong>{{ email.subject }}</strong></p>
+                                                    <small class="text-muted">{{ email.body[:150] }}...</small>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <small class="text-muted">{{ email.timestamp.strftime('%b %d, %Y %H:%M') }}</small>
+                                    </div>
+                                    <div class="col-md-2 text-end">
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('mark_not_spam', email_id=email.id) }}" 
+                                               class="btn btn-sm btn-outline-success"
+                                               onclick="return confirm('Mark this email as NOT spam?')">
+                                                <i class="bi bi-shield-check"></i> Not Spam
+                                            </a>
+                                            <a href="{{ url_for('delete_email', email_id=email.id) }}" 
+                                               class="btn btn-sm btn-outline-danger"
+                                               onclick="return confirm('Delete this email permanently?')">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <nav class="mt-4">
+                            <ul class="pagination justify-content-center">
+                                {% if emails.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('spam', page=emails.prev_num) }}">
+                                        Previous
+                                    </a>
+                                </li>
+                                {% endif %}
+                                
+                                {% for page_num in emails.iter_pages() %}
+                                <li class="page-item {% if page_num == emails.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('spam', page=page_num) }}">
+                                        {{ page_num }}
+                                    </a>
+                                </li>
+                                {% endfor %}
+                                
+                                {% if emails.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('spam', page=emails.next_num) }}">
+                                        Next
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-shield-check fs-1 text-success mb-3"></i>
+                            <h5 class="text-success">No Spam Emails</h5>
+                            <p class="text-muted">Your spam folder is clean</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Spam Detection Info -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Spam Detection Information</h5>
+                </div>
+                <div class="card-body">
+                    <p>Our spam detection system uses multiple methods:</p>
+                    <ul>
+                        <li><strong>Face Verification:</strong> Emails from unverified senders go to spam</li>
+                        <li><strong>AI Model:</strong> Trained spam detection model analyzes content</li>
+                        <li><strong>Keyword Analysis:</strong> Checks for suspicious keywords (win, free, urgent, etc.)</li>
+                        <li><strong>Pattern Detection:</strong> Identifies spam-like writing patterns</li>
+                    </ul>
+                    <p class="mb-3">
+                        <strong>Verify Spam Button:</strong> Re-checks all spam emails using the trained AI model.
+                        Normal emails are automatically moved to inbox, while spam emails remain in spam folder.
+                    </p>
+                    <p class="text-muted mb-0">
+                        <small>Note: No spam detection system is perfect. Please review spam folder regularly.</small>
+                    </p>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

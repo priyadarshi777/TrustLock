@@ -1,0 +1,169 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - Email Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        {% include 'sidebar.html' %}
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <h2 class="h3 mb-4">Dashboard</h2>
+            
+            {% if not face_verified %}
+            <div class="alert alert-warning mb-4">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>Limited Access:</strong> Your face was not verified during login. 
+                You can only compose emails, and they will be marked as spam in the recipient's inbox.
+                <a href="{{ url_for('logout') }}" class="alert-link">Logout and try again</a> for full access.
+            </div>
+            {% else %}
+            <div class="alert alert-success mb-4">
+                <i class="bi bi-shield-check me-2"></i>
+                <strong>Full Access:</strong> Your face was successfully verified. 
+                You have access to all features including inbox and spam folder.
+            </div>
+            {% endif %}
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50">Total Emails</h6>
+                                    <h3 class="mb-0">{{ total_emails }}</h3>
+                                </div>
+                                <i class="bi bi-envelope fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% if face_verified %}
+                <div class="col-md-4">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>Unread Emails</h6>
+                                    <h3 class="mb-0">{{ unread_emails }}</h3>
+                                </div>
+                                <i class="bi bi-envelope-exclamation fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50">Spam Emails</h6>
+                                    <h3 class="mb-0">{{ spam_emails }}</h3>
+                                </div>
+                                <i class="bi bi-shield-exclamation fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-md-4">
+                    <div class="card bg-secondary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50">Access Level</h6>
+                                    <h5 class="mb-0">Limited</h5>
+                                </div>
+                                <i class="bi bi-lock fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50">Status</h6>
+                                    <h5 class="mb-0">Face Not Verified</h5>
+                                </div>
+                                <i class="bi bi-person-x fs-1 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">Quick Actions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <a href="{{ url_for('compose') }}" class="btn btn-primary w-100">
+                                        <i class="bi bi-pencil-square me-2"></i>Compose New Email
+                                    </a>
+                                </div>
+                                {% if face_verified %}
+                                <div class="col-md-6 mb-3">
+                                    <a href="{{ url_for('inbox') }}" class="btn btn-success w-100">
+                                        <i class="bi bi-inbox me-2"></i>Go to Inbox
+                                    </a>
+                                </div>
+                                {% else %}
+                                <div class="col-md-6 mb-3">
+                                    <a href="{{ url_for('logout') }}" class="btn btn-warning w-100">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Re-login with Face
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Emails (only for face verified users) -->
+            {% if face_verified and recent_emails %}
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Recent Emails</h5>
+                    <a href="{{ url_for('inbox') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_emails %}
+                        <div class="list-group">
+                            {% for email in recent_emails %}
+                            <a href="{{ url_for('view_email', email_id=email.id) }}" 
+                               class="list-group-item list-group-item-action email-item {% if not email.is_read %}email-unread{% endif %}">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ email.sender }}</h6>
+                                    <small>{{ email.timestamp.strftime('%b %d, %Y') }}</small>
+                                </div>
+                                <p class="mb-1"><strong>{{ email.subject }}</strong></p>
+                                <small class="text-muted">{{ email.body[:100] }}...</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox fs-1 text-muted mb-3"></i>
+                            <p class="text-muted">No emails yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}
